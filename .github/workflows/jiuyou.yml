@@ -1,0 +1,50 @@
+name: Jiuyou APK Build
+on:
+  push:
+    branches:
+      - build-jiuyou
+
+env:
+  SERVER_NAME: "jiuyou"
+  DOWNLOAD_URL: 'https://downali.9game.cn/s1/7/1/2026112519421090_com.bilibili.blhx.uc.apk?x-oss-process=udf/uc-apk,ZxHCogV8VDZnTsK*w5zDrsKkwoXDpA==f788e69c0aea60ff&did=13046a1ff8dd447a914284599d43fcf1'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Java JDK
+        uses: actions/setup-java@v3.3.0
+        with:
+          java-version: "17"
+          distribution: "adopt"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install build-tools
+        run: |
+          yes | sdkmanager --install "build-tools;35.0.0"
+
+      - name: Build Jiuyou APK
+        run: |
+          chmod +x merge_build.sh
+          ./merge_build.sh "${{ env.SERVER_NAME }}" "${{ env.DOWNLOAD_URL }}"
+
+      - name: Release and Upload Assets
+        uses: ncipollo/release-action@v1
+        with:
+          tag: "${{ env.JMBQ_VERSION }}-JIUYOU"
+          name: "AzurLane JMBQ ${{ env.JMBQ_VERSION }} Jiuyou APK"
+          artifacts: "${{ env.SERVER_NAME }}-V.${{ env.VERSION }}.7z.*"
+          allowUpdates: true
+          body: |
+            九游渠道 APK 自动构建。
+
+            下载所有 7z.00* 分卷后，从 .001 解压安装。
+            重签名后第三方快捷登录可能失效，建议使用二维码或验证码登录。
