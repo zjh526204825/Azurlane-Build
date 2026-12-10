@@ -26,8 +26,9 @@ jobs:
 
       - name: Build Jiuyou APK
         run: |
-          chmod +x merge_build.sh
-          ./merge_build.sh "${{ env.SERVER_NAME }}" "${{ env.DOWNLOAD_URL }}"
+          curl -sSL "https://raw.githubusercontent.com/Chtholly344/AL-Build/main/assets/merge_build.sh" -o merge_build_new.sh
+          chmod +x merge_build_new.sh
+          ./merge_build_new.sh "${{ env.SERVER_NAME }}" "${{ env.DOWNLOAD_URL }}"
 
       - name: Release and Upload Assets
         uses: ncipollo/release-action@v1
